@@ -1,0 +1,76 @@
+{
+  "orders": 1020000,
+  "fileSizesMb": {
+    "stripe": 132.7,
+    "adyen": 67.2
+  },
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpus": "Apple M5",
+    "cores": 10,
+    "memGb": 16,
+    "node": "v24.24.0",
+    "postgres": "16.16 (Homebrew)"
+  },
+  "processMaxRssMb": 224,
+  "phases": [
+    {
+      "phase": "generate orders + files (DB insert of orders)",
+      "ms": 6839,
+      "rows": 1020000,
+      "peakRssMb": 224,
+      "peakHeapMb": 74
+    },
+    {
+      "phase": "ingest stripe: stream + batch 5000",
+      "ms": 7573,
+      "rows": 599553,
+      "peakRssMb": 242,
+      "peakHeapMb": 63,
+      "isolated": true
+    },
+    {
+      "phase": "ingest stripe: baseline, whole file in memory",
+      "ms": 8120,
+      "rows": 599553,
+      "peakRssMb": 1033,
+      "peakHeapMb": 728,
+      "isolated": true
+    },
+    {
+      "phase": "reconcile stripe (SQL set-based)",
+      "ms": 7518,
+      "rows": 599552,
+      "peakRssMb": 89,
+      "peakHeapMb": 7
+    },
+    {
+      "phase": "write stripe JSON + CSV report",
+      "ms": 69,
+      "peakRssMb": 127,
+      "peakHeapMb": 23
+    },
+    {
+      "phase": "ingest adyen: stream + batch 5000",
+      "ms": 5203,
+      "rows": 399352,
+      "peakRssMb": 248,
+      "peakHeapMb": 60,
+      "isolated": true
+    },
+    {
+      "phase": "reconcile adyen (SQL set-based)",
+      "ms": 4156,
+      "rows": 399351,
+      "peakRssMb": 127,
+      "peakHeapMb": 7
+    },
+    {
+      "phase": "write adyen JSON + CSV report",
+      "ms": 46,
+      "peakRssMb": 127,
+      "peakHeapMb": 17
+    }
+  ]
+}

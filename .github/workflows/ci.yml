@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ledger
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/ledger
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:web
+      - run: npm test
+      - name: Benchmark smoke run (20k orders)
+        run: npm run bench -- --orders 20000
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: docker compose up
+        run: SEED_ORDERS=20000 docker compose up --build --detach --wait --wait-timeout 300
+      - name: Smoke test the API
+        run: |
+          curl -fsS http://localhost:3000/api/health
+          runs=$(curl -fsS http://localhost:3000/api/runs | jq length)
+          test "$runs" -eq 2
+          curl -fsS http://localhost:3000/ | grep -q '<div id="root">'
+      - name: Logs
+        if: always()
+        run: docker compose logs app
+      - run: docker compose down -v
+        if: always()

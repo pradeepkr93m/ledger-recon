@@ -1,0 +1,40 @@
+{
+  "name": "ledger-recon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Double-entry ledger and PSP settlement reconciliation engine (Node.js, TypeScript, PostgreSQL)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "migrate": "node src/db/migrate.ts",
+    "seed": "node src/seed/cli.ts",
+    "recon": "node src/recon/cli.ts",
+    "serve": "node src/api/server.ts",
+    "bench": "node --expose-gc src/bench/bench.ts",
+    "demo": "node src/demo.ts",
+    "typecheck": "tsc --noEmit && npm run typecheck -w web",
+    "test": "vitest run",
+    "build:web": "npm run build -w web"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1",
+    "pg-cursor": "^2.22.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/pg-cursor": "^2.7.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
